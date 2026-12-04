@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cashier Calculator</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <h1>Cashier Calculator</h1>
+
+    <div class="columns">
+      <section class="panel">
+        <h2>Admin</h2>
+
+        <form id="add-product-form">
+          <label for="new-product-name">Add a new product</label>
+          <div class="form-row">
+            <input id="new-product-name" type="text" placeholder="Product name" required>
+            <button type="submit">Add Product</button>
+          </div>
+        </form>
+
+        <form id="set-price-form">
+          <label for="admin-product-select">Set a price per unit</label>
+          <select id="admin-product-select"></select>
+
+          <div class="form-row">
+            <input id="product-price" type="number" min="0.01" step="0.01"
+              placeholder="Price" required>
+            <button type="submit">Set Price</button>
+          </div>
+        </form>
+
+        <p id="admin-message" class="message"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Checkout</h2>
+
+        <button id="new-transaction" class="wide secondary" type="button">
+          New Transaction
+        </button>
+
+        <label for="checkout-product-select">Choose a product</label>
+        <select id="checkout-product-select"></select>
+
+        <label for="unit-count">Units (1–9)</label>
+        <input id="unit-count" type="text" value="1" readonly>
+
+        <div class="keypad">
+          <button type="button" data-units="1">1</button>
+          <button type="button" data-units="2">2</button>
+          <button type="button" data-units="3">3</button>
+          <button type="button" data-units="4">4</button>
+          <button type="button" data-units="5">5</button>
+          <button type="button" data-units="6">6</button>
+          <button type="button" data-units="7">7</button>
+          <button type="button" data-units="8">8</button>
+          <button type="button" data-units="9">9</button>
+        </div>
+
+        <button id="add-to-cart" class="wide" type="button">Add to Cart</button>
+
+        <h3>Current cart</h3>
+        <ul id="cart-list"></ul>
+
+        <button id="pay-button" class="wide pay" type="button">Pay</button>
+        <p id="checkout-message" class="message"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Receipt</h2>
+        <div id="receipt" class="receipt empty-receipt">
+          Receipt appears after payment.
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
