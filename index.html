@@ -8,76 +8,53 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main class="page">
-    <h1>Cashier Calculator</h1>
-
-    <div class="columns">
-      <section class="panel">
-        <h2>Admin</h2>
-
-        <form id="add-product-form">
-          <label for="new-product-name">Add a new product</label>
-          <div class="form-row">
-            <input id="new-product-name" type="text" placeholder="Product name" required>
-            <button type="submit">Add Product</button>
-          </div>
-        </form>
-
-        <form id="set-price-form">
-          <label for="admin-product-select">Set a price per unit</label>
+  <main class="columns">
+    <section>
+      <h1>Admin</h1>
+      <form id="add-product-form">
+        <p>Add a new product</p>
+        <div class="row center">
+          <input id="new-product-name" type="text" placeholder="product name" required>
+          <button type="submit">Add Product</button>
+        </div>
+      </form>
+      <form id="set-price-form">
+        <p>Select a product then add the price per unit</p>
+        <div class="row">
           <select id="admin-product-select"></select>
+          <input id="product-price" type="number" min="0.01" step="0.01" placeholder="price" required>
+          <button type="submit">Add Price</button>
+        </div>
+      </form>
+      <p id="admin-message"></p>
+    </section>
 
-          <div class="form-row">
-            <input id="product-price" type="number" min="0.01" step="0.01"
-              placeholder="Price" required>
-            <button type="submit">Set Price</button>
-          </div>
-        </form>
-
-        <p id="admin-message" class="message"></p>
-      </section>
-
-      <section class="panel">
-        <h2>Checkout</h2>
-
-        <button id="new-transaction" class="wide secondary" type="button">
-          New Transaction
-        </button>
-
-        <label for="checkout-product-select">Choose a product</label>
+    <section>
+      <h1>Checkout</h1>
+      <div class="row center top">
+        <button id="new-transaction" class="large" type="button">New Transaction</button>
+      </div>
+      <p>Select a product then type the number of units</p>
+      <div class="row spread">
         <select id="checkout-product-select"></select>
-
-        <label for="unit-count">Units (1–9)</label>
-        <input id="unit-count" type="text" value="1" readonly>
-
-        <div class="keypad">
-          <button type="button" data-units="1">1</button>
-          <button type="button" data-units="2">2</button>
-          <button type="button" data-units="3">3</button>
-          <button type="button" data-units="4">4</button>
-          <button type="button" data-units="5">5</button>
-          <button type="button" data-units="6">6</button>
-          <button type="button" data-units="7">7</button>
-          <button type="button" data-units="8">8</button>
-          <button type="button" data-units="9">9</button>
-        </div>
-
+        <label>Unit: <input id="unit-count" type="text" value="1" readonly></label>
         <button id="add-to-cart" class="wide" type="button">Add to Cart</button>
+      </div>
+      <div class="keypad">
+        <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+        <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+        <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+      </div>
+      <p id="checkout-message"></p>
+      <div class="row end">
+        <button id="pay-button" class="wide" type="button">Pay</button>
+      </div>
+    </section>
 
-        <h3>Current cart</h3>
-        <ul id="cart-list"></ul>
-
-        <button id="pay-button" class="wide pay" type="button">Pay</button>
-        <p id="checkout-message" class="message"></p>
-      </section>
-
-      <section class="panel">
-        <h2>Receipt</h2>
-        <div id="receipt" class="receipt empty-receipt">
-          Receipt appears after payment.
-        </div>
-      </section>
-    </div>
+    <section>
+      <h1>Receipt</h1>
+      <div id="receipt"></div>
+    </section>
   </main>
 </body>
 </html>

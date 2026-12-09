@@ -9,56 +9,42 @@ const products = [
 
 let cart = [];
 const taxRate = 0.05;
+const maxUnits = 9;
 
 const adminProductSelect = document.querySelector("#admin-product-select");
 const checkoutProductSelect = document.querySelector("#checkout-product-select");
-const cartList = document.querySelector("#cart-list");
 const receipt = document.querySelector("#receipt");
+const adminMessage = document.querySelector("#admin-message");
+const checkoutMessage = document.querySelector("#checkout-message");
+const unitCount = document.querySelector("#unit-count");
 
 function money(amount) {
   return "$" + amount.toFixed(2);
 }
 
 function updateProductMenus() {
-  adminProductSelect.innerHTML = "";
+  // The admin menu starts blank.
+  adminProductSelect.innerHTML = '<option value=""></option>';
   checkoutProductSelect.innerHTML = "";
 
   products.forEach((product, index) => {
-    const adminOption = document.createElement("option");
-    adminOption.value = index;
-    adminOption.textContent = product.name;
-    adminProductSelect.appendChild(adminOption);
-
-    const checkoutOption = document.createElement("option");
-    checkoutOption.value = index;
-    checkoutOption.textContent =
-      `${product.name} — ${money(product.price)} per unit`;
-    checkoutProductSelect.appendChild(checkoutOption);
+    adminProductSelect.add(new Option(product.name, index));
+    checkoutProductSelect.add(
+      new Option(`${product.name} $${product.price}/unit`, index)
+    );
   });
 }
 
-function showCart() {
-  cartList.innerHTML = "";
-
-  if (cart.length === 0) {
-    cartList.innerHTML = "<li>No items yet.</li>";
-    return;
-  }
-
-  cart.forEach((item) => {
-    const line = document.createElement("li");
-    line.className = "cart-line";
-    line.textContent =
-      `${item.name} × ${item.units} — ${money(item.price * item.units)}`;
-    cartList.appendChild(line);
-  });
+function clearReceipt() {
+  receipt.innerHTML = "";
 }
 
 // Add a new product.
 document.querySelector("#add-product-form").addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const name = document.querySelector("#new-product-name").value.trim();
+  const nameInput = document.querySelector("#new-product-name");
+  const name = nameInput.value.trim();
 
   if (name === "") return;
 
@@ -67,164 +53,144 @@ document.querySelector("#add-product-form").addEventListener("submit", (event) =
   );
 
   if (alreadyExists) {
-    document.querySelector("#admin-message").textContent =
-      "That product already exists.";
+    adminMessage.textContent = "That product already exists.";
     return;
   }
 
   products.push({ name: name, price: 0 });
   updateProductMenus();
 
-  document.querySelector("#new-product-name").value = "";
-  document.querySelector("#admin-message").textContent =
-    `${name} was added. Set its price before checkout.`;
+  nameInput.value = "";
+  adminMessage.textContent = `${name} was added. Set its price before checkout.`;
 });
 
 // Set the price for a product.
 document.querySelector("#set-price-form").addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const product = products[Number(adminProductSelect.value)];
-  const price = Number(document.querySelector("#product-price").value);
+  const priceInput = document.querySelector("#product-price");
+  const product = products[adminProductSelect.value];
+  const price = Number(priceInput.value);
 
   if (!product || price <= 0) {
-    document.querySelector("#admin-message").textContent =
-      "Enter a price greater than zero.";
+    adminMessage.textContent = "Select a product and enter a price greater than zero.";
     return;
   }
 
   product.price = price;
   updateProductMenus();
 
-  document.querySelector("#admin-message").textContent =
-    `${product.name} now costs ${money(price)} per unit.`;
-  document.querySelector("#product-price").value = "";
+  adminMessage.textContent = `${product.name} now costs ${money(price)} per unit.`;
+  priceInput.value = "";
 });
 
 // Set the number of units using the keypad.
 document.querySelectorAll(".keypad button").forEach((button) => {
   button.addEventListener("click", () => {
-    document.querySelector("#unit-count").value = button.dataset.units;
+    unitCount.value = button.textContent;
   });
 });
 
 // Add the selected product and quantity to the cart.
 document.querySelector("#add-to-cart").addEventListener("click", () => {
   const product = products[Number(checkoutProductSelect.value)];
-  const units = Number(document.querySelector("#unit-count").value);
+  const units = Number(unitCount.value);
 
   if (!product) {
-    document.querySelector("#checkout-message").textContent =
-      "Add a product first.";
+    checkoutMessage.textContent = "Add a product first.";
     return;
   }
 
   if (product.price <= 0) {
-    document.querySelector("#checkout-message").textContent =
-      "Set this product's price in Admin first.";
+    checkoutMessage.textContent = "Set this product's price in Admin first.";
     return;
   }
 
   const existingItem = cart.find((item) => item.name === product.name);
+  const unitsInCart = existingItem ? existingItem.units : 0;
+
+  if (unitsInCart + units > maxUnits) {
+    checkoutMessage.textContent =
+      `Maximum is ${maxUnits} units. You already have ${unitsInCart} of ${product.name}.`;
+    return;
+  }
 
   if (existingItem) {
     existingItem.units += units;
   } else {
-    cart.push({
-      name: product.name,
-      price: product.price,
-      units: units
-    });
+    cart.push({ name: product.name, price: product.price, units: units });
   }
 
-  showCart();
-  receipt.className = "receipt empty-receipt";
-  receipt.textContent = "Receipt appears after payment.";
-  document.querySelector("#checkout-message").textContent =
-    `${units} unit(s) of ${product.name} added to cart.`;
+  clearReceipt();
+  checkoutMessage.textContent = `${units} unit(s) of ${product.name} added to cart.`;
 });
 
 // Pay and display the receipt.
 document.querySelector("#pay-button").addEventListener("click", () => {
   if (cart.length === 0) {
-    document.querySelector("#checkout-message").textContent =
-      "Add products to the cart before paying.";
+    checkoutMessage.textContent = "Add products to the cart before paying.";
     return;
   }
 
-  const subtotal = cart.reduce(
-    (sum, item) => sum + item.price * item.units,
-    0
-  );
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.units, 0);
   const tax = subtotal * taxRate;
   const total = subtotal + tax;
 
-  const table = document.createElement("table");
-  table.innerHTML = `
-    <thead>
-      <tr>
-        <th>Product</th>
-        <th>Price</th>
-        <th>Units</th>
-        <th>Total</th>
-      </tr>
-    </thead>
-  `;
-
-  const tableBody = document.createElement("tbody");
-
-  cart.forEach((item) => {
-    const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${item.name}</td>
-      <td>${money(item.price)}</td>
-      <td>${item.units}</td>
-      <td>${money(item.price * item.units)}</td>
-    `;
-    tableBody.appendChild(row);
+  const now = new Date();
+  const date = now.toLocaleDateString("en-US", {
+    year: "numeric", month: "long", day: "numeric"
+  });
+  const time = now.toLocaleTimeString("en-US", {
+    hour: "numeric", minute: "2-digit"
   });
 
-  table.appendChild(tableBody);
+  const table = document.createElement("table");
 
-  const date = document.createElement("p");
-  date.textContent = new Date().toLocaleString();
+  function addRow(values, cellType = "td") {
+    const row = table.insertRow();
+    values.forEach((value) => {
+      const cell = document.createElement(cellType);
+      cell.textContent = value;
+      if (values.length === 1) {
+        cell.colSpan = 4;
+        cell.className = "full";
+      }
+      row.appendChild(cell);
+    });
+  }
 
-  const subtotalLine = document.createElement("p");
-  subtotalLine.textContent = `Subtotal: ${money(subtotal)}`;
+  addRow([`Date: ${date}`], "th");
+  addRow([`Time: ${time}`], "th");
+  addRow(["Product", "$/unit", "Unit(s)", "Price"], "th");
 
-  const taxLine = document.createElement("p");
-  taxLine.textContent = `Tax (5%): ${money(tax)}`;
+  cart.forEach((item) => {
+    addRow([
+      item.name,
+      item.price.toFixed(2),
+      item.units,
+      (item.price * item.units).toFixed(2)
+    ]);
+  });
 
-  const totalLine = document.createElement("p");
-  totalLine.className = "total";
-  totalLine.textContent = `Amount due: ${money(total)}`;
+  addRow([`Total Price: ${subtotal.toFixed(2)}`]);
+  addRow([`Taxes: ${tax.toFixed(2)}`]);
+  addRow([`Amount Due: ${total.toFixed(2)}`]);
 
-  receipt.className = "receipt";
-  receipt.replaceChildren(
-    "Store Receipt",
-    date,
-    table,
-    subtotalLine,
-    taxLine,
-    totalLine
-  );
+  receipt.replaceChildren(table);
 
-  document.querySelector("#checkout-message").textContent =
-    "Payment received. Receipt is ready.";
+  // Empty the paid order so new items start a fresh cart.
+  cart = [];
+
+  checkoutMessage.textContent = "Payment received. Receipt is ready.";
 });
 
 // Start a new transaction.
 document.querySelector("#new-transaction").addEventListener("click", () => {
   cart = [];
-  showCart();
+  clearReceipt();
 
-  receipt.className = "receipt empty-receipt";
-  receipt.textContent = "Receipt appears after payment.";
-
-  document.querySelector("#unit-count").value = "1";
-  document.querySelector("#checkout-message").textContent =
-    "New transaction started.";
+  unitCount.value = "1";
+  checkoutMessage.textContent = "New transaction started.";
 });
 
 updateProductMenus();
-showCart();
